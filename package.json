@@ -15,7 +15,10 @@
   "dependencies": {
     "cors": "^2.8.6",
     "express": "^5.2.1",
-    "mssql": "^12.5.4",
-    "dotenv": "^16.4.7"
+    "dotenv": "^16.4.7",
+    "better-sqlite3": "^11.10.0"
+  },
+  "engines": {
+    "node": "20.x"
   }
 }
