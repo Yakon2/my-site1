@@ -1,0 +1,21 @@
+{
+  "name": "my-site",
+  "version": "1.0.0",
+  "description": "Portfolio app with SQL Server, messages, friends, achievements, statuses, notifications and likes",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "echo \"No tests\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "mssql": "^12.5.4",
+    "dotenv": "^16.4.7"
+  }
+}

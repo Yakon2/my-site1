@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моё Портфолио</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .screen { position: absolute; width: 100%; min-height: 100%; display: none; overflow-y: auto; }
+        .screen.active { display: block; }
+
+        #login-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex; align-items: center; justify-content: center; padding: 2rem;
+        }
+        .form-container {
+            background: white; padding: 2rem; border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15); max-width: 420px; width: 90%; text-align: center;
+        }
+        form { margin: 1rem 0; display: none; }
+        form.active { display: block; }
+        input, textarea, select {
+            width: 100%; padding: 0.8rem; margin: 0.5rem 0;
+            border: 1px solid #ddd; border-radius: 6px; font-size: 1rem;
+        }
+        button {
+            width: 100%; padding: 1rem; background: #27ae60; color: white;
+            border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; transition: 0.3s; margin: 0.5rem 0;
+        }
+        button:hover { background: #219a52; }
+        button.danger { background: #e74c3c; }
+        button.danger:hover { background: #c0392b; }
+        button.publish-btn { background: #8e44ad; }
+        button.publish-btn:hover { background: #7d3c98; }
+        button.unpublish-btn { background: #95a5a6; }
+        button.unpublish-btn:hover { background: #7f8c8d; }
+        button.warning { background: #f39c12; }
+        button.warning:hover { background: #d68910; }
+
+        .form-toggle { text-align: center; margin-top: 1rem; }
+        .form-toggle a { color: #3498db; text-decoration: none; font-weight: bold; }
+
+        #dashboard { background: #f4f6f8; color: #222; }
+        #dashboard.dark { background: #17202a; color: #f4f4f4; }
+        #dashboard header {
+            background: #2c3e50; color: white; padding: 1rem 2rem;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 10; gap: 1rem; flex-wrap: wrap;
+        }
+        .header-buttons { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        #logout, #theme-toggle, .small-btn { width: auto; padding: 0.7rem 1.2rem; }
+        #logout { background: #e74c3c; }
+        #theme-toggle { background: #8e44ad; }
+        .small-btn { width: auto; padding: 0.55rem 1rem; font-size: 0.9rem; background: #3498db; }
+        .small-btn.green { background: #27ae60; }
+        .small-btn.purple { background: #8e44ad; }
+        .small-btn.gray { background: #95a5a6; }
+        .small-btn.red { background: #e74c3c; }
+
+        .badge {
+            display: inline-block; padding: 0.35rem 0.7rem; margin: 0.25rem;
+            background: #3498db; color: white; border-radius: 20px; font-size: 0.9rem;
+        }
+        .badge.green { background: #27ae60; }
+        .badge.purple { background: #8e44ad; }
+        .badge.gray { background: #95a5a6; }
+        .badge.red { background: #e74c3c; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+        .welcome-box {
+            background: linear-gradient(135deg, #ffffff, #eef2ff);
+            padding: 2rem; border-radius: 12px; margin-bottom: 1rem;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+        }
+        #dashboard.dark .welcome-box, #dashboard.dark section,
+        #dashboard.dark .main-menu, #dashboard.dark .item,
+        #dashboard.dark .person-card, #dashboard.dark .modal-content,
+        #dashboard.dark .chat-panel, #dashboard.dark .conversation-card {
+            background: #243447; color: #f4f4f4;
+        }
+        .welcome-box h1, section h2 { color: #2c3e50; }
+        #dashboard.dark .welcome-box h1, #dashboard.dark section h2 { color: #ffffff; }
+
+        .progress-box { margin-top: 1rem; }
+        .progress-bar { width: 100%; height: 22px; background: #dfe6e9; border-radius: 20px; overflow: hidden; margin-top: 0.5rem; }
+        .progress-fill { height: 100%; width: 0%; background: #27ae60; color: white; text-align: center; line-height: 22px; font-size: 0.85rem; transition: 0.4s; }
+
+        .main-menu { background: white; padding: 1rem; margin: 1rem 0; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+        .main-menu ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 1rem; }
+        .main-menu a { display: block; background: #3498db; color: white; padding: 1rem; text-decoration: none; border-radius: 10px; text-align: center; transition: 0.3s; font-weight: bold; }
+        .main-menu a:hover, .main-menu a.active-link { background: #2980b9; transform: translateY(-3px); }
+
+        section { display: none; padding: 2rem; margin-bottom: 1rem; background: white; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+        section.active { display: block; }
+        section h2 { margin-bottom: 1rem; }
+
+        .edit-panel { background: #ecf0f1; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; }
+        #dashboard.dark .edit-panel { background: #1f2d3a; }
+
+        .item { background: #f8f9fa; padding: 1rem; margin: 0.6rem 0; border-radius: 8px; border-left: 4px solid #3498db; }
+        .item button { width: auto; padding: 0.5rem 1rem; font-size: 0.9rem; margin-top: 0.7rem; }
+
+        .cards-grid, .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+        textarea { resize: vertical; min-height: 100px; }
+        .empty { color: #777; font-style: italic; }
+        #dashboard.dark .empty { color: #bbb; }
+        .error-msg { color: #e74c3c; font-size: 0.9rem; margin-top: 0.5rem; }
+        .success-msg { color: #27ae60; font-size: 0.9rem; margin-top: 0.5rem; }
+
+        .person-card, .conversation-card {
+            background: white; border-radius: 12px; padding: 1.5rem;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08); border-top: 4px solid #8e44ad;
+            cursor: pointer; transition: 0.3s;
+        }
+        .person-card:hover, .conversation-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+
+        .profile-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 100; align-items: center; justify-content: center;
+        }
+        .profile-modal.active { display: flex; }
+        .modal-content {
+            background: white; border-radius: 15px; padding: 2rem; max-width: 650px;
+            width: 90%; max-height: 80vh; overflow-y: auto; position: relative;
+        }
+        .modal-close {
+            position: absolute; top: 1rem; right: 1rem; background: #e74c3c;
+            color: white; border: none; border-radius: 50%; width: 32px; height: 32px;
+            cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center;
+        }
+        .publish-status {
+            padding: 0.5rem 1rem; border-radius: 8px; margin-bottom: 1rem;
+            font-weight: bold; text-align: center;
+        }
+        .publish-status.published { background: #d5f5e3; color: #27ae60; }
+        .publish-status.unpublished { background: #fdecea; color: #e74c3c; }
+
+        .chat-layout { display: grid; grid-template-columns: 280px 1fr; gap: 1rem; }
+        .chat-panel { background: #f8f9fa; padding: 1rem; border-radius: 10px; min-height: 420px; }
+        .chat-box { max-height: 330px; overflow-y: auto; padding: 0.5rem; background: rgba(0,0,0,0.03); border-radius: 10px; margin-bottom: 1rem; }
+        .message { max-width: 80%; padding: 0.75rem; margin: 0.5rem 0; border-radius: 12px; background: #ecf0f1; }
+        .message.mine { margin-left: auto; background: #d5f5e3; }
+        #dashboard.dark .message { background: #1f2d3a; }
+        #dashboard.dark .message.mine { background: #1e5631; }
+        .message small { display: block; opacity: 0.7; margin-top: 0.25rem; font-size: 0.75rem; }
+        .row-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+        .row-buttons button { margin-right: 0.4rem; }
+
+
+        .top-toast-container {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+            width: calc(100% - 32px);
+            pointer-events: none;
+        }
+        .top-toast {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem 1.2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            border-left: 5px solid #27ae60;
+            animation: toastSlide 0.25s ease-out;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+        .top-toast strong { display: block; margin-bottom: 0.25rem; }
+        .top-toast small { opacity: 0.85; }
+        .top-toast:hover { transform: translateY(-2px); }
+        @keyframes toastSlide {
+            from { opacity: 0; transform: translateY(-12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #notification-count {
+            display: inline-block;
+            min-width: 22px;
+            padding: 0.15rem 0.45rem;
+            border-radius: 999px;
+            background: #e74c3c;
+            color: white;
+            font-size: 0.75rem;
+            margin-left: 0.3rem;
+        }
+
+        @media (max-width: 768px) {
+            #dashboard header { flex-direction: column; text-align: center; }
+            .header-buttons { width: 100%; justify-content: center; }
+            section { padding: 1rem; }
+            .chat-layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="top-toast-container" class="top-toast-container"></div>
+    <div id="login-screen" class="screen active">
+        <div class="form-container">
+            <h1>🎓 Моё Портфолио</h1>
+            <p>Зарегистрируйся и заполни своё портфолио!</p>
+
+            <form id="reg-form" class="active">
+                <h3>Регистрация</h3>
+                <input type="text" id="reg-name" placeholder="Полное имя (ФИО)" required>
+                <input type="email" id="reg-email" placeholder="Email" required>
+                <input type="password" id="reg-pass" placeholder="Пароль больше 5 символов" required>
+                <button type="submit">Создать аккаунт</button>
+                <p id="reg-msg"></p>
+            </form>
+
+            <form id="login-form">
+                <h3>Вход</h3>
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-pass" placeholder="Пароль" required>
+                <button type="submit">Войти</button>
+                <p id="login-msg"></p>
+            </form>
+
+            <p class="form-toggle">
+                <a href="#" id="show-login">Войти</a> |
+                <a href="#" id="show-reg">Регистрация</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="dashboard" class="screen">
+        <header>
+            <h2>Привет, <span id="user-name">Студент</span>!</h2>
+            <div class="header-buttons">
+                <button id="theme-toggle">🌙 Тема</button>
+                <button id="logout">🚪 Выйти</button>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="welcome-box">
+                <h1>Главное меню портфолио</h1>
+                <p>Заполни образование, навыки, проекты и общайся с другими пользователями.</p>
+                <div class="progress-box">
+                    <strong>Прогресс заполнения портфолио:</strong>
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="main-menu">
+                <ul>
+                    <li><a href="#" class="active-link" data-section="overview">🏠 Обзор</a></li>
+                    <li><a href="#" data-section="education">🎓 Образование</a></li>
+                    <li><a href="#" data-section="skills">⭐ Навыки</a></li>
+                    <li><a href="#" data-section="projects">💻 Проекты</a></li>
+                    <li><a href="#" data-section="people">👥 Люди</a></li>
+                    <li><a href="#" data-section="messages">💬 Сообщения</a></li>
+                    <li><a href="#" data-section="friends">❤️ Друзья</a></li>
+                    <li><a href="#" data-section="achievements">🏆 Достижения</a></li>
+                    <li><a href="#" data-section="status">📝 Статус</a></li>
+                    <li><a href="#" data-section="notifications">🔔 Уведомления <span id="notification-count" style="display:none;">0</span></a></li>
+                    <li><a href="#" data-section="about-site">ℹ️ О сайте</a></li>
+                </ul>
+            </nav>
+
+            <main>
+                <section id="overview" class="active">
+                    <h2>Обзор портфолио</h2>
+                    <div id="publish-status-box"></div>
+                    <div id="overview-display" class="cards-grid"></div>
+                </section>
+
+                <section id="education">
+                    <h2>🎓 Образование</h2>
+                    <div class="edit-panel">
+                        <input type="text" id="edu-university" placeholder="Университет / колледж">
+                        <input type="text" id="edu-faculty" placeholder="Факультет / специальность">
+                        <input type="number" id="edu-year" placeholder="Год окончания (например: 2025)">
+                        <button onclick="saveEducation()">💾 Сохранить образование</button>
+                        <p id="edu-msg"></p>
+                    </div>
+                    <div id="education-display"></div>
+                </section>
+
+                <section id="skills">
+                    <h2>⭐ Навыки</h2>
+                    <div class="edit-panel">
+                        <input type="text" id="skill-name" placeholder="Навык: HTML, Python, SQL...">
+                        <select id="skill-level">
+                            <option value="Начинающий">Начинающий</option>
+                            <option value="Средний">Средний</option>
+                            <option value="Продвинутый">Продвинутый</option>
+                        </select>
+                        <button onclick="addSkill()">➕ Добавить навык</button>
+                        <p id="skill-msg"></p>
+                    </div>
+                    <div id="skills-list"></div>
+                </section>
+
+                <section id="projects">
+                    <h2>💻 Проекты</h2>
+                    <div class="edit-panel">
+                        <input type="text" id="project-title" placeholder="Название проекта">
+                        <textarea id="project-desc" placeholder="Описание проекта..."></textarea>
+                        <input type="url" id="project-github" placeholder="Ссылка на GitHub (необязательно)">
+                        <button onclick="addProject()">➕ Добавить проект</button>
+                        <p id="project-msg"></p>
+                    </div>
+                    <div id="projects-list" class="projects-grid"></div>
+                </section>
+
+                <section id="people">
+                    <h2>👥 Люди</h2>
+                    <p style="margin-bottom:1rem;color:#777;">Здесь отображаются все опубликованные портфолио.</p>
+                    <button onclick="loadPeople()" class="small-btn" style="width:auto;margin-bottom:1rem;">🔄 Обновить</button>
+                    <div id="people-grid" class="cards-grid"></div>
+                </section>
+
+                <section id="messages">
+                    <h2>💬 Сообщения</h2>
+                    <div class="chat-layout">
+                        <div class="chat-panel">
+                            <h3>Диалоги</h3>
+                            <button onclick="refreshMessagesPanel()" class="small-btn">🔄 Обновить всё</button>
+
+                            <div id="messages-friend-requests" style="margin-top:1rem;"></div>
+
+                            <h4 style="margin:1rem 0 0.5rem;">💬 Переписки</h4>
+                            <div id="conversations-list"></div>
+                        </div>
+
+                        <div class="chat-panel">
+                            <h3 id="chat-title">Выбери человека в разделе «Люди» или диалог слева</h3>
+                            <div id="chat-box" class="chat-box">
+                                <p class="empty">Пока чат не выбран.</p>
+                            </div>
+                            <textarea id="chat-message" placeholder="Введите сообщение..."></textarea>
+                            <button onclick="sendMessage()">📨 Отправить</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="friends">
+                    <h2>❤️ Друзья</h2>
+                    <button onclick="loadFriends()" class="small-btn" style="width:auto;margin-bottom:1rem;">🔄 Обновить</button>
+                    <div id="friends-list"></div>
+                </section>
+
+                <section id="achievements">
+                    <h2>🏆 Достижения</h2>
+                    <div class="edit-panel">
+                        <input type="text" id="achievement-title" placeholder="Название достижения">
+                        <textarea id="achievement-description" placeholder="Описание достижения..."></textarea>
+                        <button onclick="addAchievement()">➕ Добавить достижение</button>
+                        <p id="achievement-msg"></p>
+                    </div>
+                    <div id="achievements-list"></div>
+                </section>
+
+                <section id="status">
+                    <h2>📝 Статус профиля</h2>
+                    <div class="edit-panel">
+                        <input type="text" id="status-text" placeholder="Например: Изучаю JavaScript и SQL">
+                        <button onclick="saveStatus()">💾 Сохранить статус</button>
+                        <p id="status-msg"></p>
+                    </div>
+                    <div id="status-display"></div>
+                </section>
+
+                <section id="notifications">
+                    <h2>🔔 Уведомления</h2>
+                    <button onclick="markNotificationsRead()" class="small-btn" style="width:auto;margin-bottom:1rem;">✅ Отметить прочитанными</button>
+                    <button onclick="loadNotifications()" class="small-btn" style="width:auto;margin-bottom:1rem;">🔄 Обновить</button>
+                    <div id="notifications-list"></div>
+                </section>
+
+                <section id="about-site">
+                    <h2>О сайте</h2>
+                    <div class="item">
+                        <p>Это портфолио подключено к базе данных SQL Server.</p>
+                        <p>Данные сохраняются в базе <strong>Yakon1</strong>.</p>
+                        <p>Добавлены сообщения, друзья, лайки проектов, достижения, статусы и уведомления.</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="profile-modal" class="profile-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = JSON.parse(sessionStorage.getItem('currentUser')) || null;
+        let skillsList = [];
+        let projectsList = [];
+        let achievementsList = [];
+        let currentChatUser = null;
+        let currentChatName = '';
+        let lastNotificationIds = new Set();
+        let firstNotificationLoad = true;
+        let autoRefreshTimer = null;
+        let lastConversationKey = '';
+
+        const loginScreen = document.getElementById('login-screen');
+        const dashboard = document.getElementById('dashboard');
+
+        function escapeHTML(value) {
+            if (value === null || value === undefined) return '';
+            return String(value)
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        function formatDate(value) {
+            if (!value) return '';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '';
+            return date.toLocaleString('ru-RU');
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.main-menu a').forEach(a => a.classList.remove('active-link'));
+
+            const section = document.getElementById(sectionId);
+            if (section) section.classList.add('active');
+
+            const link = document.querySelector(`.main-menu a[data-section="${sectionId}"]`);
+            if (link) link.classList.add('active-link');
+
+            if (sectionId === 'people') loadPeople();
+            if (sectionId === 'messages') {
+                refreshMessagesPanel();
+                if (currentChatUser) loadMessages();
+            }
+            if (sectionId === 'friends') loadFriends();
+            if (sectionId === 'achievements') loadAchievements();
+            if (sectionId === 'status') loadStatus();
+            if (sectionId === 'notifications') loadNotifications();
+        }
+
+        // ─── Переключение форм ───
+        document.getElementById('show-login').onclick = e => {
+            e.preventDefault();
+            document.getElementById('reg-form').classList.remove('active');
+            document.getElementById('login-form').classList.add('active');
+        };
+        document.getElementById('show-reg').onclick = e => {
+            e.preventDefault();
+            document.getElementById('login-form').classList.remove('active');
+            document.getElementById('reg-form').classList.add('active');
+        };
+
+        // ─── Регистрация ───
+        document.getElementById('reg-form').onsubmit = async function(e) {
+            e.preventDefault();
+            const msg = document.getElementById('reg-msg');
+            msg.textContent = 'Загрузка...';
+
+            const fullname = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-pass').value;
+
+            if (!fullname || !email || password.length < 6) {
+                msg.className = 'error-msg';
+                msg.textContent = 'Заполни все поля. Пароль минимум 6 символов.';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fullname, email, password })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    msg.className = 'error-msg';
+                    msg.textContent = data.error || 'Ошибка регистрации';
+                    return;
+                }
+
+                msg.className = 'success-msg';
+                msg.textContent = 'Аккаунт создан! Теперь войди.';
+                this.reset();
+
+                setTimeout(() => {
+                    document.getElementById('reg-form').classList.remove('active');
+                    document.getElementById('login-form').classList.add('active');
+                }, 1000);
+            } catch(err) {
+                msg.className = 'error-msg';
+                msg.textContent = 'Ошибка: ' + err.message;
+            }
+        };
+
+        // ─── Вход ───
+        document.getElementById('login-form').onsubmit = async function(e) {
+            e.preventDefault();
+
+            const msg = document.getElementById('login-msg');
+            msg.textContent = 'Проверяем...';
+
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-pass').value;
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    msg.className = 'error-msg';
+                    msg.textContent = data.error || 'Ошибка входа';
+                    return;
+                }
+
+                currentUser = data.user;
+                sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+                loginScreen.classList.remove('active');
+                dashboard.classList.add('active');
+                document.getElementById('user-name').textContent = currentUser.fullname;
+
+                loadAllData();
+                startAutoRefresh();
+            } catch(err) {
+                msg.className = 'error-msg';
+                msg.textContent = 'Ошибка: ' + err.message;
+            }
+        };
+
+        // ─── Выход ───
+        document.getElementById('logout').onclick = function() {
+            stopAutoRefresh();
+            currentUser = null;
+            sessionStorage.removeItem('currentUser');
+            dashboard.classList.remove('active');
+            loginScreen.classList.add('active');
+        };
+
+        // ─── Тема ───
+        document.getElementById('theme-toggle').onclick = function() {
+            dashboard.classList.toggle('dark');
+            localStorage.setItem('theme', dashboard.classList.contains('dark') ? 'dark' : 'light');
+        };
+        if (localStorage.getItem('theme') === 'dark') dashboard.classList.add('dark');
+
+        // ─── Навигация ───
+        document.querySelectorAll('.main-menu a').forEach(link => {
+            link.onclick = function(e) {
+                e.preventDefault();
+                showSection(this.dataset.section);
+            };
+        });
+
+        // ─── Загрузка всех данных ───
+        async function loadAllData() {
+            await loadEducation();
+            await loadSkills();
+            await loadProjects();
+            await loadAchievements();
+            await loadStatus();
+            await loadNotifications();
+            renderOverview();
+            updateProgress();
+        }
+
+        // ─── ПУБЛИКАЦИЯ ───
+        async function togglePublish() {
+            const newStatus = !currentUser.is_public;
+
+            try {
+                const res = await fetch('/api/publish', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: currentUser.id, is_public: newStatus })
+                });
+
+                if (res.ok) {
+                    currentUser.is_public = newStatus;
+                    sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    renderOverview();
+                    alert(newStatus ? '🌐 Профиль опубликован! Теперь он виден в разделе «Люди».' : '🔒 Профиль скрыт.');
+                }
+            } catch(err) {
+                alert('Ошибка: ' + err.message);
+            }
+        }
+
+        // ─── Обзор ───
+        function renderOverview() {
+            if (!currentUser) return;
+
+            const isPublic = !!currentUser.is_public;
+
+            document.getElementById('publish-status-box').innerHTML = `
+                <div class="publish-status ${isPublic ? 'published' : 'unpublished'}">
+                    ${isPublic ? '🌐 Твой профиль опубликован и виден всем' : '🔒 Твой профиль скрыт'}
+                </div>
+                <button onclick="togglePublish()" class="${isPublic ? 'unpublish-btn' : 'publish-btn'}" style="width:auto;margin-bottom:1rem;">
+                    ${isPublic ? '🔒 Скрыть профиль' : '🌐 Опубликовать профиль'}
+                </button>
+            `;
+
+            document.getElementById('overview-display').innerHTML = `
+                <div class="item">
+                    <h3>👤 Профиль</h3>
+                    <p>${escapeHTML(currentUser.fullname)}</p>
+                    <p>${escapeHTML(currentUser.email)}</p>
+                </div>
+                <div class="item">
+                    <h3>⭐ Навыки</h3>
+                    <p>Всего навыков: ${skillsList.length}</p>
+                </div>
+                <div class="item">
+                    <h3>💻 Проекты</h3>
+                    <p>Всего проектов: ${projectsList.length}</p>
+                </div>
+                <div class="item">
+                    <h3>🏆 Достижения</h3>
+                    <p>Всего достижений: ${achievementsList.length}</p>
+                </div>
+            `;
+        }
+
+        // ─── ЛЮДИ ───
+        async function loadPeople() {
+            const container = document.getElementById('people-grid');
+            container.innerHTML = '<p class="empty">Загружаем...</p>';
+
+            try {
+                const res = await fetch('/api/people');
+                const people = await res.json();
+
+                if (!Array.isArray(people) || !people.length) {
+                    container.innerHTML = '<p class="empty">Пока никто не опубликовал профиль.</p>';
+                    window._people = [];
+                    return;
+                }
+
+                window._people = people;
+
+                container.innerHTML = people.map((person, i) => `
+                    <div class="person-card" onclick="openProfile(${i})">
+                        <h3>👤 ${escapeHTML(person.fullname)}</h3>
+                        <p style="color:#777;font-size:0.9rem;">${escapeHTML(person.email)}</p>
+                        ${person.status_text ? `<p style="margin-top:0.5rem;">📝 ${escapeHTML(person.status_text)}</p>` : ''}
+                        <p style="margin-top:0.5rem;">
+                            <span class="badge">⭐ ${person.skills.length} навыков</span>
+                            <span class="badge purple">💻 ${person.projects.length} проектов</span>
+                            <span class="badge green">🏆 ${person.achievements.length} достижений</span>
+                        </p>
+                        ${person.education ? `<p style="margin-top:0.5rem;font-size:0.9rem;">🎓 ${escapeHTML(person.education.university || '')}</p>` : ''}
+                    </div>
+                `).join('');
+            } catch(err) {
+                container.innerHTML = '<p class="empty">Ошибка загрузки.</p>';
+            }
+        }
+
+        function openProfile(index) {
+            const person = window._people[index];
+            if (!person) return;
+
+            const projectsHTML = person.projects.length ? person.projects.map(p => `
+                <div class="item">
+                    <h4>${escapeHTML(p.title)}</h4>
+                    <p>${escapeHTML(p.description)}</p>
+                    ${p.github_link ? `<p><a href="${escapeHTML(p.github_link)}" target="_blank">🔗 GitHub</a></p>` : ''}
+                    <button class="small-btn green" onclick="likeProject(${p.id}, event)">👍 Лайк (${p.likes_count || 0})</button>
+                </div>
+            `).join('') : '<p style="color:#777;">Нет проектов</p>';
+
+            const achievementsHTML = person.achievements.length ? person.achievements.map(a => `
+                <div class="item">
+                    <h4>🏆 ${escapeHTML(a.title)}</h4>
+                    <p>${escapeHTML(a.description || '')}</p>
+                </div>
+            `).join('') : '<p style="color:#777;">Нет достижений</p>';
+
+            document.getElementById('modal-body').innerHTML = `
+                <h2>👤 ${escapeHTML(person.fullname)}</h2>
+                <p style="color:#777;margin-bottom:1rem;">${escapeHTML(person.email)}</p>
+                ${person.status_text ? `<p class="item">📝 ${escapeHTML(person.status_text)}</p>` : ''}
+
+                <div class="row-buttons">
+                    ${currentUser && person.id !== currentUser.id ? `
+                        <button onclick="openChat(${person.id}, '${escapeHTML(person.fullname).replaceAll("'", "\\'")}')" class="small-btn">💬 Написать</button>
+                        <button onclick="addFriend(${person.id})" class="small-btn green">❤️ В друзья</button>
+                    ` : ''}
+                </div>
+
+                <h3 style="margin:1rem 0 0.5rem;">🎓 Образование</h3>
+                ${person.education ? `
+                    <p><strong>Университет:</strong> ${escapeHTML(person.education.university || '—')}</p>
+                    <p><strong>Факультет:</strong> ${escapeHTML(person.education.faculty || '—')}</p>
+                    <p><strong>Год окончания:</strong> ${escapeHTML(person.education.graduation_year || '—')}</p>
+                ` : '<p style="color:#777;">Не указано</p>'}
+
+                <h3 style="margin:1rem 0 0.5rem;">⭐ Навыки</h3>
+                ${person.skills.length ? person.skills.map(s => `<span class="badge">${escapeHTML(s.skill_name)} — ${escapeHTML(s.level)}</span>`).join('') : '<p style="color:#777;">Не указаны</p>'}
+
+                <h3 style="margin:1rem 0 0.5rem;">💻 Проекты</h3>
+                ${projectsHTML}
+
+                <h3 style="margin:1rem 0 0.5rem;">🏆 Достижения</h3>
+                ${achievementsHTML}
+            `;
+
+            document.getElementById('profile-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('profile-modal').classList.remove('active');
+        }
+
+        document.getElementById('profile-modal').onclick = function(e) {
+            if (e.target === this) closeModal();
+        };
+
+        // ─── ОБРАЗОВАНИЕ ───
+        async function loadEducation() {
+            try {
+                const res = await fetch(`/api/education/${currentUser.id}`);
+                const data = await res.json();
+
+                if (data.length > 0) {
+                    const edu = data[0];
+                    document.getElementById('edu-university').value = edu.university || '';
+                    document.getElementById('edu-faculty').value = edu.faculty || '';
+                    document.getElementById('edu-year').value = edu.graduation_year || '';
+                    document.getElementById('education-display').innerHTML = `
+                        <div class="item">
+                            <p><strong>🏫 Университет:</strong> ${escapeHTML(edu.university || 'Не указан')}</p>
+                            <p><strong>📚 Факультет:</strong> ${escapeHTML(edu.faculty || 'Не указан')}</p>
+                            <p><strong>🗓️ Год окончания:</strong> ${escapeHTML(edu.graduation_year || 'Не указан')}</p>
+                        </div>`;
+                } else {
+                    document.getElementById('education-display').innerHTML = '<p class="empty">Образование не заполнено.</p>';
+                }
+            } catch(err) {
+                console.error(err);
+            }
+        }
+
+        async function saveEducation() {
+            const msg = document.getElementById('edu-msg');
+            msg.textContent = 'Сохраняем...';
+
+            const university = document.getElementById('edu-university').value.trim();
+            const faculty = document.getElementById('edu-faculty').value.trim();
+            const graduation_year = document.getElementById('edu-year').value || null;
+
+            try {
+                const res = await fetch('/api/education', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: currentUser.id, university, faculty, graduation_year })
+                });
+
+                if (res.ok) {
+                    msg.className = 'success-msg';
+                    msg.textContent = '✅ Образование сохранено!';
+                    await loadEducation();
+                    updateProgress();
+                } else {
+                    msg.className = 'error-msg';
+                    msg.textContent = '❌ Ошибка сохранения';
+                }
+            } catch(err) {
+                msg.className = 'error-msg';
+                msg.textContent = 'Ошибка: ' + err.message;
+            }
+        }
+
+        // ─── НАВЫКИ ───
+        async function loadSkills() {
+            try {
+                const res = await fetch(`/api/skills/${currentUser.id}`);
+                skillsList = await res.json();
+                renderSkills();
+            } catch(err) {
+                console.error(err);
+            }
+        }
+
+        function renderSkills() {
+            const container = document.getElementById('skills-list');
+
+            if (!skillsList.length) {
+                container.innerHTML = '<p class="empty">Пока нет навыков.</p>';
+                return;
+            }
+
+            container.innerHTML = skillsList.map(skill => `
+                <div class="item">
+                    ✅ <strong>${escapeHTML(skill.skill_name)}</strong> — ${escapeHTML(skill.level)}
+                    <button class="danger" onclick="deleteSkill(${skill.id})">Удалить</button>
+                </div>`).join('');
+        }
+
+        async function addSkill() {
+            const msg = document.getElementById('skill-msg');
+            const skill_name = document.getElementById('skill-name').value.trim();
+            const level = document.getElementById('skill-level').value;
+
+            if (!skill_name) {
+                msg.className = 'error-msg';
+                msg.textContent = 'Введи название навыка';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/skills', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: currentUser.id, skill_name, level })
+                });
+
+                if (res.ok) {
+                    document.getElementById('skill-name').value = '';
+                    msg.className = 'success-msg';
+                    msg.textContent = '✅ Навык добавлен!';
+                    await loadSkills();
+                    updateProgress();
+                }
+            } catch(err) {
+                msg.className = 'error-msg';
+                msg.textContent = 'Ошибка: ' + err.message;
+            }
+        }
+
+        async function deleteSkill(id) {
+            try {
+                await fetch(`/api/skills/${id}`, { method: 'DELETE' });
+                await loadSkills();
+                updateProgress();
+            } catch(err) {
+                console.error(err);
+            }
+        }
+
+        // ─── ПРОЕКТЫ ───
+        async function loadProjects() {
+            try {
+                const res = await fetch(`/api/projects/${currentUser.id}`);
+                projectsList = await res.json();
+                renderProjects();
+            } catch(err) {
+                console.error(err);
+            }
+        }
+
+        function renderProjects() {
+            const container = document.getElementById('projects-list');
+
+            if (!projectsList.length) {
+                container.innerHTML = '<p class="empty">Пока нет проектов.</p>';
+                return;
+            }
+
+            container.innerHTML = projectsList.map(project => `
+                <div class="item">
+                    <h3>${escapeHTML(project.title)}</h3>
+                    <p>${escapeHTML(project.description)}</p>
+                    ${project.github_link ? `<p><a href="${escapeHTML(project.github_link)}" target="_blank">🔗 GitHub</a></p>` : ''}
+                    <span class="badge green">👍 ${project.likes_count || 0} лайков</span>
+                    <br>
+                    <button class="danger" onclick="deleteProject(${project.id})">Удалить</button>
+                </div>`).join('');
+        }
+
+        async function addProject() {
+            const msg = document.getElementById('project-msg');
+            const title = document.getElementById('project-title').value.trim();
+            const description = document.getElementById('project-desc').value.trim();
+            const github_link = document.getElementById('project-github').value.trim();
+
+            if (!title || !description) {
+                msg.className = 'error-msg';
+                msg.textContent = 'Введи название и описание';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/projects', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: currentUser.id, title, description, github_link })
+                });
+
+                if (res.ok) {
+                    document.getElementById('project-title').value = '';
+                    document.getElementById('project-desc').value = '';
+                    document.getElementById('project-github').value = '';
+                    msg.className = 'success-msg';
+                    msg.textContent = '✅ Проект добавлен!';
+                    await loadProjects();
+                    updateProgress();
+                }
+            } catch(err) {
+                msg.className = 'error-msg';
+                msg.textContent = 'Ошибка: ' + err.message;
+            }
+        }
+
+        async function deleteProject(id) {
+            try {
+                await fetch(`/api/projects/${id}`, { method: 'DELETE' });
+                await loadProjects();
+                updateProgress();
+            } catch(err) {
+                console.error(err);
+            }
+        }
+
+        async function likeProject(projectId, event) {
+            if (event) event.stopPropagation();
+
+            try {
+                await fetch('/api/projects/like', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ project_id: projectId, user_id: currentUser.id })
+                });
+
+                alert('👍 Готово!');
+                loadPeople();
+            } catch(err) {
+                alert('Ошибка: ' + err.message);
+            }
+        }
+
+        // ─── СООБЩЕНИЯ ───
+        function openChat(userId, name = 'Собеседник') {
+            currentChatUser = userId;
+            currentChatName = name;
+            closeModal();
+            showSection('messages');
+            document.getElementById('chat-title').textContent = '💬 Чат с ' + name;
+            loadMessages();
+            refreshMessagesPanel();
+            setTimeout(() => {
+                const input = document.getElementById('chat-message');
+                if (input) input.focus();
+            }, 100);
+        }
+
+
+        async function refreshMessagesPanel() {
+            await loadFriendRequestsInMessages();
+            await loadConversations();
+        }
+
+        async function loadFriendRequestsInMessages() {
+            const container = document.getElementById('messages-friend-requests');
+            if (!container || !currentUser) return;
+
+            try {
+                const res = await fetch(`/api/friends/${currentUser.id}`);
+                const friends = await res.json();
+
+                if (!Array.isArray(friends)) {
+                    container.innerHTML = '';
+                    return;
+                }
+
+                const incoming = friends.filter(f => f.status === 'pending' && f.direction === 'incoming');
+
+                if (!incoming.length) {
+                    container.innerHTML = '';
+                    return;
+                }
+
+                container.innerHTML = `
+                    <h4 style="margin-bottom:0.5rem;">❤️ Заявки в друзья</h4>
+                    ${incoming.map(f => `
+                        <div class="conversation-card" style="border-top-color:#e74c3c; cursor:default;">
+                            <h4>👤 ${escapeHTML(f.fullname)}</h4>
+                            <p>${escapeHTML(f.email)}</p>
+                            <div class="row-buttons">
+                                <button class="small-btn green" onclick="acceptFriendFromMessages(${f.id})">✅ Принять</button>
+                                <button class="small-btn red" onclick="deleteFriendFromMessages(${f.id})">❌ Отклонить</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+            } catch(err) {
+                container.innerHTML = '';
+            }
+        }
+
+        async function acceptFriendFromMessages(friendshipId) {
+            try {
+                await fetch('/api/friends/accept', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ friendship_id: friendshipId, user_id: currentUser.id })
+                });
+
+                showTopToast('❤️ Заявка принята', 'Пользователь добавлен в друзья.', () => showSection('friends'));
+                await refreshMessagesPanel();
+                await loadFriends();
+                await refreshMessagesPanel();
+            } catch(err) {
+                alert('Ошибка: ' + err.message);
+            }
+        }
+
+        async function deleteFriendFromMessages(friendshipId) {
+            if (!confirm('Отклонить заявку?')) return;
+
+            try {
+                await fetch(`/api/friends/${friendshipId}`, { method: 'DELETE' });
+                await refreshMessagesPanel();
+                await loadFriends();
+                await refreshMessagesPanel();
+            } catch(err) {
+                alert('Ошибка: ' + err.message);
+            }
+        }
+
+
+        async function loadConversations() {
+            const container = document.getElementById('conversations-list');
+            if (!container || !currentUser) return;
+
+            container.innerHTML = '<p class="empty">Загружаем...</p>';
+
+            try {
+                const res = await fetch(`/api/conversations/${currentUser.id}`);
+                const dialogs = await res.json();
+                container.dataset.loaded = '1';
+
+                if (!Array.isArray(dialogs) || !dialogs.length) {
+                    container.innerHTML = '<p class="empty">Диалогов пока нет. Когда тебе впервые напишут, человек сразу появится здесь.</p>';
+                    lastConversationKey = '';
+                    return;
+                }
+
+                const newKey = dialogs.map(d => `${d.other_id}:${d.created_at}:${d.message}`).join('|');
+
+                if (lastConversationKey && newKey !== lastConversationKey) {
+                    const activeSection = document.querySelector('section.active');
+                    const newest = dialogs[0];
+
+                    if (activeSection && activeSection.id !== 'messages') {
+                        showTopToast(
+                            '💬 Новое сообщение',
+                            `${newest.fullname}: ${newest.message}`,
+                            () => {
+                                showSection('messages');
+                                openChat(newest.other_id, newest.fullname);
+                            }
+                        );
+                    }
+                }
+
+                lastConversationKey = newKey;
+
+                container.innerHTML = dialogs.map(d => `
+                    <div class="conversation-card" onclick="openChat(${d.other_id}, '${escapeHTML(d.fullname).replaceAll("'", "\'")}')"
+                         style="${currentChatUser === d.other_id ? 'border-top-color:#27ae60; box-shadow:0 0 0 2px rgba(39,174,96,0.25);' : ''}">
+                        <h4>👤 ${escapeHTML(d.fullname)}</h4>
+                        <p>${escapeHTML(d.message)}</p>
+                        <small>${formatDate(d.created_at)}</small>
+                    </div>
+                `).join('');
+            } catch(err) {
+                container.innerHTML = '<p class="empty">Ошибка загрузки диалогов. Проверь, что заменён server.js из нового архива.</p>';
+            }
+        }
+
+        async function loadMessages() {
+            const box = document.getElementById('chat-box');
+
+            if (!currentChatUser) {
+                box.innerHTML = '<p class="empty">Пока чат не выбран.</p>';
+                return;
+            }
+
+            box.innerHTML = '<p class="empty">Загружаем сообщения...</p>';
+
+            try {
+                const res = await fetch(`/api/messages/${currentUser.id}/${currentChatUser}`);
+                const messages = await res.json();
+
+                if (!Array.isArray(messages) || !messages.length) {
+                    box.innerHTML = '<p class="empty">Сообщений пока нет. Напиши первым!</p>';
+                    return;
+                }
+
+                box.innerHTML = messages.map(m => `
+                    <div class="message ${m.sender_id === currentUser.id ? 'mine' : ''}">
+                        <strong>${m.sender_id === currentUser.id ? 'Я' : escapeHTML(currentChatName)}</strong>
+                        <p>${escapeHTML(m.message)}</p>
+                        <small>${formatDate(m.created_at)}</small>
+                    </div>
+                `).join('');
+
+                box.scrollTop = box.scrollHeight;
+            } catch(err) {
+                box.innerHTML = '<p class="empty">Ошибка загрузки сообщений.</p>';
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-message');
+            const message = input.value.trim();
+
+            if (!currentChatUser) {
+                alert('Сначала выбери человека для переписки.');
+                return;
+            }
+
+            if (!message) return;
+
+            try {
+                const res = await fetch('/api/messages/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sender_id: currentUser.id,
+                        receiver_id: currentChatUser,
+                        message
+                    })
+                });
+
+                if (!res.ok) {
+                    const data = await res.json();
+                    alert(data.error || 'Ошибка отправки');
+                    return;
+                }
+
+                input.value = '';
+                await loadMessages();
+                await refreshMessagesPanel();
+                await loadNotifications(true);
+            } catch(err) {
+                alert('Ошибка: ' + err.message);
+            }
+        }
+
+
+        document.addEventListener('keydown', function(e) {
+            if (e.target && e.target.id === 'chat-message' && e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        function showTopToast(title, text, onClick) {
+            const container = document.getElementById('top-toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = 'top-toast';
+            toast.innerHTML = `
+                <strong>${escapeHTML(title)}</strong>
+                <small>${escapeHTML(text)}</small>
+            `;
+
+            toast.onclick = function() {
+                toast.remove();
+                if (typeof onClick === 'function') onClick();
+            };
+
+            container.prepend(toast);
+
+            setTimeout(() => {
+                if (toast.parentNode) toast.remove();
+            }, 6500);
+        }
+
+        function startAutoRefresh() {
+            stopAutoRefresh();
+
+            if (!currentUser) return;
+
+            autoRefreshTimer = setInterval(async () => {
+                if (!currentUser) return;
+
+                await loadNotifications(true);
+                await refreshMessagesPanel();
+
+                const activeSection = document.querySelector('section.active');
+                if (activeSection && activeSection.id === 'messages' && currentChatUser) {
+                    await loadMessages();
+                }
+            }, 4000);
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshTimer) {
+                clearInterval(autoRefreshTimer);
+                autoRefreshTimer = null;
+            }
+        }
+
+        // ─── ДРУЗЬЯ ───
+        async function addFriend(userId) {
+            try {
+                const res = await fetch('/api/friends/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sender_id: currentUser.id, receiver_id: userId })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    alert(data.error || 'Ошибка добавления');
+                    return;
+                }
+
+                alert(data.already_exists ? 'Заявка уже существует или пользователь уже в друзьях.' : '❤️ Заявка в друзья отправлена!');
+            } catch(err) {
+                alert('Ошибка: ' + err.message);
+            }
+        }
+
+        async function loadFriends() {
+            const container = document.getElementById('friends-list');
+            container.innerHTML = '<p class="empty">Загружаем...</p>';
+
+            try {
+                const res = await fetch(`/api/friends/${currentUser.id}`);
+                const friends = await res.json();
+
+                if (!Array.isArray(friends) || !friends.length) {
+                    container.innerHTML = '<p class="empty">Пока нет друзей и заявок.</p>';
+                    return;
+                }
+
+                container.innerHTML = friends.map(f => {
+                    const incomingPending = f.status === 'pending' && f.direction === 'incoming';
+                    const outgoingPending = f.status === 'pending' && f.direction === 'outgoing';
+
+                    return `
+                        <div class="item">
+                            <h3>👤 ${escapeHTML(f.fullname)}</h3>
+                            <p>${escapeHTML(f.email)}</p>
+                            <p>
+                                ${f.status === 'accepted' ? '<span class="badge green">Друг</span>' : ''}
+                                ${incomingPending ? '<span class="badge purple">Входящая заявка</span>' : ''}
+                                ${outgoingPending ? '<span class="badge gray">Заявка отправлена</span>' : ''}
+                            </p>
+                            <div class="row-buttons">
+                                ${incomingPending ? `<button class="small-btn green" onclick="acceptFriend(${f.id})">✅ Принять</button>` : ''}
+                                ${f.status === 'accepted' ? `<button class="small-btn" onclick="openChat(${f.friend_id}, '${escapeHTML(f.fullname).replaceAll("'", "\\'")}')">💬 Написать</button>` : ''}
+                                <button class="small-btn red" onclick="deleteFriend(${f.id})">Удалить</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch(err) {
+                container.innerHTML = '<p class="empty">Ошибка загрузки друзей.</p>';
+            }
+        }
+
+        async function acceptFriend(friendshipId) {
+            try {
+                await fetch('/api/friends/accept', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ friendship_id: friendshipId, user_id: currentUser.id })
+                });
+
+                await loadFriends();
+                await refreshMessagesPanel();
+            } catch(err) {
+                alert('Ошибка: ' + err.message);
+            }
+        }
+
+        async function deleteFriend(friendshipId) {
+            if (!confirm('Удалить заявку/друга?')) return;
+
+            try {
+                await fetch(`/api/friends/${friendshipId}`, { method: 'DELETE' });
+                await loadFriends();
+                await refreshMessagesPanel();
+            } catch(err) {
+                alert('Ошибка: ' + err.message);
+            }
+        }
+
+        // ─── ДОСТИЖЕНИЯ ───
+        async function loadAchievements() {
+            const container = document.getElementById('achievements-list');
+
+            try {
+                const res = await fetch(`/api/achievements/${currentUser.id}`);
+                achievementsList = await res.json();
+
+                if (!achievementsList.length) {
+                    container.innerHTML = '<p class="empty">Пока нет достижений.</p>';
+                    renderOverview();
+                    return;
+                }
+
+                container.innerHTML = achievementsList.map(a => `
+                    <div class="item">
+                        <h3>🏆 ${escapeHTML(a.title)}</h3>
+                        <p>${escapeHTML(a.description || '')}</p>
+                        <button class="danger" onclick="deleteAchievement(${a.id})">Удалить</button>
+                    </div>
+                `).join('');
+
+                renderOverview();
+            } catch(err) {
+                container.innerHTML = '<p class="empty">Ошибка загрузки достижений.</p>';
+            }
+        }
+
+        async function addAchievement() {
+            const msg = document.getElementById('achievement-msg');
+            const title = document.getElementById('achievement-title').value.trim();
+            const description = document.getElementById('achievement-description').value.trim();
+
+            if (!title) {
+                msg.className = 'error-msg';
+                msg.textContent = 'Введи название достижения';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/achievements', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: currentUser.id, title, description })
+                });
+
+                if (res.ok) {
+                    document.getElementById('achievement-title').value = '';
+                    document.getElementById('achievement-description').value = '';
+                    msg.className = 'success-msg';
+                    msg.textContent = '✅ Достижение добавлено!';
+                    await loadAchievements();
+                    updateProgress();
+                } else {
+                    msg.className = 'error-msg';
+                    msg.textContent = 'Ошибка сохранения';
+                }
+            } catch(err) {
+                msg.className = 'error-msg';
+                msg.textContent = 'Ошибка: ' + err.message;
+            }
+        }
+
+        async function deleteAchievement(id) {
+            try {
+                await fetch(`/api/achievements/${id}`, { method: 'DELETE' });
+                await loadAchievements();
+                updateProgress();
+            } catch(err) {
+                alert('Ошибка: ' + err.message);
+            }
+        }
+
+        // ─── СТАТУС ───
+        async function loadStatus() {
+            const display = document.getElementById('status-display');
+
+            try {
+                const res = await fetch(`/api/status/${currentUser.id}`);
+                const status = await res.json();
+
+                if (status && status.status_text) {
+                    document.getElementById('status-text').value = status.status_text;
+                    display.innerHTML = `<div class="item"><h3>Текущий статус</h3><p>📝 ${escapeHTML(status.status_text)}</p></div>`;
+                } else {
+                    document.getElementById('status-text').value = '';
+                    display.innerHTML = '<p class="empty">Статус пока не указан.</p>';
+                }
+            } catch(err) {
+                display.innerHTML = '<p class="empty">Ошибка загрузки статуса.</p>';
+            }
+        }
+
+        async function saveStatus() {
+            const msg = document.getElementById('status-msg');
+            const status_text = document.getElementById('status-text').value.trim();
+
+            try {
+                const res = await fetch('/api/status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: currentUser.id, status_text })
+                });
+
+                if (res.ok) {
+                    msg.className = 'success-msg';
+                    msg.textContent = '✅ Статус сохранён!';
+                    await loadStatus();
+                } else {
+                    msg.className = 'error-msg';
+                    msg.textContent = 'Ошибка сохранения';
+                }
+            } catch(err) {
+                msg.className = 'error-msg';
+                msg.textContent = 'Ошибка: ' + err.message;
+            }
+        }
+
+        // ─── УВЕДОМЛЕНИЯ ───
+        async function loadNotifications(silent = false) {
+            const container = document.getElementById('notifications-list');
+
+            try {
+                const res = await fetch(`/api/notifications/${currentUser.id}`);
+                const notifications = await res.json();
+
+                if (!Array.isArray(notifications)) return;
+
+                const unread = notifications.filter(n => !n.is_read);
+                const countBadge = document.getElementById('notification-count');
+                if (countBadge) {
+                    countBadge.textContent = unread.length;
+                    countBadge.style.display = unread.length ? 'inline-block' : 'none';
+                }
+
+                unread.forEach(n => {
+                    if (!lastNotificationIds.has(n.id) && !firstNotificationLoad) {
+                        const text = n.text || 'Новое уведомление';
+                        showTopToast('🔔 Уведомление', text, () => {
+                            if (text.includes('сообщ')) {
+                                showSection('messages');
+                                loadConversations();
+                            } else {
+                                showSection('notifications');
+                            }
+                        });
+                    }
+                    lastNotificationIds.add(n.id);
+                });
+
+                firstNotificationLoad = false;
+
+                if (!container) return;
+
+                if (!notifications.length) {
+                    container.innerHTML = '<p class="empty">Уведомлений пока нет.</p>';
+                    return;
+                }
+
+                container.innerHTML = notifications.map(n => `
+                    <div class="item" style="border-left-color:${n.is_read ? '#95a5a6' : '#e74c3c'}">
+                        <p>${n.is_read ? '✅' : '🔔'} ${escapeHTML(n.text)}</p>
+                        <small>${formatDate(n.created_at)}</small>
+                    </div>
+                `).join('');
+            } catch(err) {
+                if (container && !silent) container.innerHTML = '<p class="empty">Ошибка загрузки уведомлений.</p>';
+            }
+        }
+
+        async function markNotificationsRead() {
+            try {
+                await fetch('/api/notifications/read', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: currentUser.id })
+                });
+
+                await loadNotifications();
+            } catch(err) {
+                alert('Ошибка: ' + err.message);
+            }
+        }
+
+        // ─── Прогресс ───
+        function updateProgress() {
+            let done = 0;
+            const total = 5;
+
+            if (document.getElementById('edu-university').value) done++;
+            if (skillsList.length > 0) done++;
+            if (projectsList.length > 0) done++;
+            if (achievementsList.length > 0) done++;
+            if (document.getElementById('status-text').value.trim()) done++;
+
+            const percent = Math.round((done / total) * 100);
+            const fill = document.getElementById('progress-fill');
+
+            fill.style.width = percent + '%';
+            fill.textContent = percent + '%';
+
+            renderOverview();
+        }
+
+        // ─── Автовход если сессия есть ───
+        if (currentUser) {
+            loginScreen.classList.remove('active');
+            dashboard.classList.add('active');
+            document.getElementById('user-name').textContent = currentUser.fullname;
+            loadAllData();
+            startAutoRefresh();
+        }
+    </script>
+</body>
+</html>
